@@ -1,3 +1,9 @@
+## [1.1.0](https://github.com/jwigankow/jwigankow-patches/compare/v1.0.1...v1.1.0) (2026-12-27)
+
+### ✨ New Features
+
+* Add 9 foldable patches for Sync for Reddit ([1c0d3df](https://github.com/jwigankow/jwigankow-patches/commit/1c0d3dfe403dad3106e694ad3b01e9ebc0b6cd7e))
+
 ## [1.0.1](https://github.com/jwigankow/jwigankow-patches/compare/v1.0.0...v1.0.1) (2026-12-27)
 
 ### 🐛 Bug Fixes
