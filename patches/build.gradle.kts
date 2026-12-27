@@ -10,17 +10,16 @@ plugins {
     alias(libs.plugins.animalsniffer)
 }
 
-group = "app.template"
+group = "dev.jwigankow.syncfoldable"
 
 patches {
-    // TODO: Update this section with your project details.
     about {
-        name = "UserXYZ Patches"
-        description = "Patches for apps I like"
-        source = "git@github.com:UserXYZ/morphe-patches.git"
-        author = "Awesome dev"
-        contact = "na"
-        website = "na"
+        name = "Sync Foldable Patches"
+        description = "Morphe patches adding foldable display enhancements to Sync for Reddit."
+        source = "git@github.com:jwigankow/sync-foldable.git"
+        author = "jwigankow"
+        contact = "https://github.com/jwigankow/sync-foldable/issues"
+        website = "https://github.com/jwigankow/sync-foldable"
         license = "GPLv3"
     }
 }

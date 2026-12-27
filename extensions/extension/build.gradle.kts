@@ -1,7 +1,7 @@
 extension {
-    name = "extensions/extension.mpe"
+    name = "extensions/sync-foldable.mpe"
 }
 
 android {
-    namespace = "app.template.extension"
+    namespace = "dev.jwigankow.syncfoldable.extension"
 }
