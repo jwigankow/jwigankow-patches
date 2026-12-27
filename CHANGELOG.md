@@ -1,3 +1,9 @@
+## [1.1.1](https://github.com/jwigankow/jwigankow-patches/compare/v1.1.0...v1.1.1) (2026-12-27)
+
+### 🐛 Bug Fixes
+
+* Resolve instruction indices live to prevent crash with sync-up ([98f1c6b](https://github.com/jwigankow/jwigankow-patches/commit/98f1c6b18ae5d69d9b871feb7d48e7d50d80319c))
+
 ## [1.1.0](https://github.com/jwigankow/jwigankow-patches/compare/v1.0.1...v1.1.0) (2026-12-27)
 
 ### ✨ New Features
