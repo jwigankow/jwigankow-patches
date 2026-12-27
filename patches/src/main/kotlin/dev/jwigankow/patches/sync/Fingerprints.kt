@@ -1,4 +1,4 @@
-package dev.jwigankow.syncfoldable.patches.sync
+package dev.jwigankow.patches.sync
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.InstructionLocation.MatchAfterImmediately

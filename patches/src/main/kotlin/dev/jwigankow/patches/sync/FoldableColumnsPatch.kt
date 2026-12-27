@@ -1,4 +1,4 @@
-package dev.jwigankow.syncfoldable.patches.sync
+package dev.jwigankow.patches.sync
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
@@ -14,10 +14,10 @@ import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableField
-import dev.jwigankow.syncfoldable.patches.shared.Constants.COMPATIBILITY_SYNC
+import dev.jwigankow.patches.shared.Constants.COMPATIBILITY_SYNC
 
 private const val EXTENSION_CLASS =
-    "Ldev/jwigankow/syncfoldable/extension/FoldableColumnsPatch;"
+    "Ldev/jwigankow/patches/extension/sync/FoldableColumnsPatch;"
 private const val PREF_KEY = "post_columns_unfolded"
 private const val PORTRAIT_PREF_KEY = "post_columns_portrait"
 private const val DEFAULT_COLUMNS = "2"
@@ -30,7 +30,7 @@ val foldableColumnsPatch = patch(
 ) {
     compatibleWith(COMPATIBILITY_SYNC)
 
-    extendWith("extensions/sync-foldable.mpe")
+    extendWith("extensions/sync.mpe")
 
     execute {
         // 1. Add default string resource and preference entry in cat_post_card_view.xml.

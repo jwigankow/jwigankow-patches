@@ -1,4 +1,4 @@
-package dev.jwigankow.syncfoldable.extension;
+package dev.jwigankow.patches.extension.sync;
 
 import android.app.Activity;
 import android.app.Application;

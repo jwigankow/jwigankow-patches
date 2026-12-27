@@ -1,4 +1,4 @@
-rootProject.name = "sync-foldable"
+rootProject.name = "jwigankow-patches"
 
 pluginManagement {
     repositories {

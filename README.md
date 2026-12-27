@@ -1,16 +1,16 @@
-# Sync Foldable Patches
+# jwigankow Patches
 
-Morphe patches adding foldable display enhancements to Sync for Reddit.
+Personal collection of patches for Android apps, built for use with Morphe.
 
 ## ❓ About
 
-Adds a **Columns (unfolded)** option to the **Cards** view type settings in Sync for Reddit. The option is only shown on foldable devices (detected via the hinge angle sensor) and applies in portrait orientation only.
+A collection of custom patches for Android apps (including Sync for Reddit), built for use with Morphe.
 
 ### How to use these patches
 
-Click the button below, or manually add this repo url to Morphe Manager: https://github.com/jwigankow/sync-foldable
+Click the button below, or manually add this repo url to Morphe Manager: https://github.com/jwigankow/jwigankow-patches
 
-<a href="https://morphe.software/add-source?github=jwigankow/sync-foldable">
+<a href="https://morphe.software/add-source?github=jwigankow/jwigankow-patches">
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a>
 
@@ -35,4 +35,4 @@ See the [Morphe documentation](https://github.com/MorpheApp/morphe-documentation
 
 ## 📜 License
 
-Sync Foldable Patches are licensed under the [GNU General Public License v3.0](LICENSE)
+jwigankow Patches are licensed under the [GNU General Public License v3.0](LICENSE)

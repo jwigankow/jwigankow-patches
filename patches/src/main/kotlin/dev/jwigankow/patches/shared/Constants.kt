@@ -1,4 +1,4 @@
-package dev.jwigankow.syncfoldable.patches.shared
+package dev.jwigankow.patches.shared
 
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget

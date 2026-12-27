@@ -1,1 +1,1 @@
-// Root build configuration for sync-foldable
+// Root build configuration for jwigankow-patches
