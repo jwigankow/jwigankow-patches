@@ -9,6 +9,8 @@ import app.morphe.patcher.patch.resourceXml
 import app.morphe.patcher.string
 import com.android.tools.smali.dexlib2.Opcode
 import dev.jwigankow.patches.shared.Constants.COMPATIBILITY_SYNC
+import dev.jwigankow.patches.sync.core.FoldableMenuRegistry
+import dev.jwigankow.patches.sync.core.FoldableSection
 import dev.jwigankow.patches.sync.core.appendStringArrayResource
 import dev.jwigankow.patches.sync.core.appendStringResource
 import dev.jwigankow.patches.sync.core.foldableCorePatch
@@ -62,6 +64,33 @@ val dualPaneSplitRatioPatch = patch(
         appendStringArrayResource(VALUES_NAME, listOf("40", "45", "50", "55", "60", "crease"))
         appendStringResource(DEFAULT_NAME, "50")
 
+        FoldableMenuRegistry.register(
+            FoldableSection.TABLET_AND_DUAL_PANE,
+            "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncCheckBoxPreference",
+            linkedMapOf(
+                "android:icon" to "@drawable/outline_screen_rotation_24",
+                "android:title" to "Foldable display support",
+                "android:key" to "tablet_foldable",
+                "android:summary" to "Automatically adjust the UI depending on fold state",
+                "android:defaultValue" to "false",
+            ),
+        )
+
+        val prefAttrs = linkedMapOf(
+            "android:icon" to "@drawable/outline_dual_pane",
+            "android:entries" to "@array/$ENTRIES_NAME",
+            "android:entryValues" to "@array/$VALUES_NAME",
+            "android:title" to "Dual pane split ratio",
+            "android:summary" to "%s",
+            "android:key" to PREF_KEY,
+            "android:defaultValue" to "@string/$DEFAULT_NAME",
+        )
+        FoldableMenuRegistry.register(
+            FoldableSection.TABLET_AND_DUAL_PANE,
+            "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncListPreference",
+            prefAttrs,
+        )
+
         resourceXml("res/xml/cat_tablet.xml").use { xml ->
             val dualPanePortrait = xml.elementByAttribute("android:key", "tablet_dual_pane_portrait")
             val parent = dualPanePortrait.parent
@@ -70,11 +99,7 @@ val dualPaneSplitRatioPatch = patch(
                 dualPanePortrait.index + 1,
                 "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncListPreference",
             ) {
-                setAttribute("android:entries", "@array/$ENTRIES_NAME")
-                setAttribute("android:entryValues", "@array/$VALUES_NAME")
-                setAttribute("android:title", "Dual pane split ratio")
-                setAttribute("android:key", PREF_KEY)
-                setAttribute("android:defaultValue", "@string/$DEFAULT_NAME")
+                prefAttrs.forEach { (k, v) -> setAttribute(k, v) }
             }
         }
 

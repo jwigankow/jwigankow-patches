@@ -15,6 +15,8 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import dev.jwigankow.patches.shared.Constants.COMPATIBILITY_SYNC
+import dev.jwigankow.patches.sync.core.FoldableMenuRegistry
+import dev.jwigankow.patches.sync.core.FoldableSection
 import dev.jwigankow.patches.sync.core.appendStringArrayResource
 import dev.jwigankow.patches.sync.core.appendStringResource
 import dev.jwigankow.patches.sync.core.foldableCorePatch
@@ -128,6 +130,34 @@ val unfoldedMediaLayoutPatch = patch(
         appendStringArrayResource(PREVIEW_VALUES, listOf("180", "240", "300", "360", "420"))
         appendStringResource(PREVIEW_DEFAULT, "180")
 
+        val gridAttrs = linkedMapOf(
+            "android:entries" to "@array/$GRID_ENTRIES",
+            "android:entryValues" to "@array/$GRID_VALUES",
+            "android:title" to "Gallery grid columns (unfolded)",
+            "android:summary" to "%s",
+            "android:key" to GRID_COLUMNS_KEY,
+            "android:defaultValue" to "@string/$GRID_DEFAULT",
+        )
+        FoldableMenuRegistry.register(
+            FoldableSection.MEDIA,
+            "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncListPreference",
+            gridAttrs,
+        )
+
+        val previewAttrs = linkedMapOf(
+            "android:entries" to "@array/$PREVIEW_ENTRIES",
+            "android:entryValues" to "@array/$PREVIEW_VALUES",
+            "android:title" to "Card image max height (unfolded)",
+            "android:summary" to "%s",
+            "android:key" to PREVIEW_HEIGHT_KEY,
+            "android:defaultValue" to "@string/$PREVIEW_DEFAULT",
+        )
+        FoldableMenuRegistry.register(
+            FoldableSection.FEED_AND_CARDS,
+            "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncListPreference",
+            previewAttrs,
+        )
+
         resourceXml("res/xml/cat_images.xml").use { xml ->
             val autoRotate = xml.elementByAttribute("android:key", "view_auto_rotate")
             val parent = autoRotate.parent
@@ -136,11 +166,7 @@ val unfoldedMediaLayoutPatch = patch(
                 autoRotate.index + 1,
                 "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncListPreference",
             ) {
-                setAttribute("android:entries", "@array/$GRID_ENTRIES")
-                setAttribute("android:entryValues", "@array/$GRID_VALUES")
-                setAttribute("android:title", "Gallery grid columns (unfolded)")
-                setAttribute("android:key", GRID_COLUMNS_KEY)
-                setAttribute("android:defaultValue", "@string/$GRID_DEFAULT")
+                gridAttrs.forEach { (k, v) -> setAttribute(k, v) }
             }
         }
 
@@ -152,11 +178,7 @@ val unfoldedMediaLayoutPatch = patch(
                 fullHeight.index + 1,
                 "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncListPreference",
             ) {
-                setAttribute("android:entries", "@array/$PREVIEW_ENTRIES")
-                setAttribute("android:entryValues", "@array/$PREVIEW_VALUES")
-                setAttribute("android:title", "Card image max height (unfolded)")
-                setAttribute("android:key", PREVIEW_HEIGHT_KEY)
-                setAttribute("android:defaultValue", "@string/$PREVIEW_DEFAULT")
+                previewAttrs.forEach { (k, v) -> setAttribute(k, v) }
             }
         }
 

@@ -13,6 +13,8 @@ import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import dev.jwigankow.patches.shared.Constants.COMPATIBILITY_SYNC
+import dev.jwigankow.patches.sync.core.FoldableMenuRegistry
+import dev.jwigankow.patches.sync.core.FoldableSection
 import dev.jwigankow.patches.sync.core.appendStringArrayResource
 import dev.jwigankow.patches.sync.core.appendStringResource
 import dev.jwigankow.patches.sync.core.foldableCorePatch
@@ -69,6 +71,20 @@ val unfoldedViewTypePatch = patch(
         appendStringArrayResource(VALUES_NAME, listOf("-1", "0", "1", "2", "3", "4", "5"))
         appendStringResource(DEFAULT_NAME, "-1")
 
+        val prefAttrs = linkedMapOf(
+            "android:entries" to "@array/$ENTRIES_NAME",
+            "android:entryValues" to "@array/$VALUES_NAME",
+            "android:title" to "View type (unfolded)",
+            "android:summary" to "%s",
+            "android:key" to PREF_KEY,
+            "android:defaultValue" to "@string/$DEFAULT_NAME",
+        )
+        FoldableMenuRegistry.register(
+            FoldableSection.FEED_AND_CARDS,
+            "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncListPreference",
+            prefAttrs,
+        )
+
         resourceXml("res/xml/cat_posts.xml").use { xml ->
             val sortPref = xml.elementByAttribute("android:key", "post_sort_preference")
             val parent = sortPref.parent
@@ -77,11 +93,7 @@ val unfoldedViewTypePatch = patch(
                 sortPref.index + 1,
                 "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncListPreference",
             ) {
-                setAttribute("android:entries", "@array/$ENTRIES_NAME")
-                setAttribute("android:entryValues", "@array/$VALUES_NAME")
-                setAttribute("android:title", "View type (unfolded)")
-                setAttribute("android:key", PREF_KEY)
-                setAttribute("android:defaultValue", "@string/$DEFAULT_NAME")
+                prefAttrs.forEach { (k, v) -> setAttribute(k, v) }
             }
         }
 

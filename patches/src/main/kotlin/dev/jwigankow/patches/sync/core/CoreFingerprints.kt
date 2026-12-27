@@ -15,6 +15,14 @@ internal const val SETTINGS_CLASS =
 internal const val FOLDABLE_STATE_CLASS =
     "Ldev/jwigankow/patches/extension/sync/FoldableState;"
 
+internal const val FOLDABLE_SETTINGS_FRAGMENT_CLASS =
+    "Ldev/jwigankow/patches/extension/sync/FoldableSettingsFragment;"
+
+internal const val FOLDABLE_SCREEN_ID = 9000
+
+internal const val PREF_WRAPPER_CLASS =
+    "Lcom/laurencedawson/reddit_sync/ui/fragments/preferences/PreferenceWrapperFragment;"
+
 internal object RedditApplicationOnCreateFingerprint : Fingerprint(
     definingClass = "Lcom/laurencedawson/reddit_sync/RedditApplication;",
     name = "onCreate",
@@ -94,3 +102,77 @@ internal object SyncListPreferenceBindFingerprint : Fingerprint(
         ),
     ),
 )
+
+internal object PreferenceWrapperScreenForFingerprint : Fingerprint(
+    definingClass = PREF_WRAPPER_CLASS,
+    returnType = "Landroidx/fragment/app/Fragment;",
+    parameters = listOf("I"),
+    filters = listOf(
+        string("Unsupported preference fragment."),
+    ),
+)
+
+internal object PreferenceWrapperTitleForFingerprint : Fingerprint(
+    definingClass = PREF_WRAPPER_CLASS,
+    returnType = "Ljava/lang/String;",
+    parameters = emptyList(),
+    filters = listOf(
+        string("Unsupported preference fragment."),
+    ),
+)
+
+internal object PreferenceWrapperScreenIdFingerprint : Fingerprint(
+    definingClass = PREF_WRAPPER_CLASS,
+    returnType = "I",
+    parameters = emptyList(),
+    custom = { method, _ ->
+        method.implementation?.instructions?.toList()?.let { insns ->
+            insns.size == 2 && insns[0].opcode == Opcode.IGET
+        } == true
+    },
+)
+
+internal object PreferencesRootFragmentFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("Landroid/os/Bundle;", "Ljava/lang/String;"),
+    filters = listOf(
+        string("ljdawson"),
+        methodCall(
+            returnType = "Landroidx/preference/Preference;",
+            parameters = listOf("Ljava/lang/CharSequence;"),
+        ),
+    ),
+)
+
+internal object SearchPreferencesInitFingerprint : Fingerprint(
+    classFingerprint = SearchPreferencesFilterFingerprint,
+    returnType = "V",
+    parameters = listOf("Landroid/os/Bundle;", "Ljava/lang/String;"),
+    filters = listOf(
+        methodCall(
+            returnType = "V",
+            parameters = listOf("I", "Ljava/util/ArrayList;"),
+        ),
+    ),
+)
+
+internal object SearchPreferencesQueryFingerprint : Fingerprint(
+    classFingerprint = SearchPreferencesFilterFingerprint,
+    returnType = "V",
+    parameters = listOf("Ljava/lang/String;"),
+    filters = listOf(
+        string("Tablet"),
+        methodCall(
+            returnType = "V",
+            parameters = listOf(
+                "Ljava/lang/String;",
+                "Ljava/lang/String;",
+                "Ljava/util/ArrayList;",
+                "I",
+                "I",
+                "Z",
+            ),
+        ),
+    ),
+)
+

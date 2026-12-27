@@ -8,7 +8,6 @@ import app.morphe.patcher.methodCall
 import app.morphe.patcher.opcode
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
-import app.morphe.patcher.patch.resourceXml
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
@@ -16,12 +15,13 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import dev.jwigankow.patches.shared.Constants.COMPATIBILITY_SYNC
+import dev.jwigankow.patches.sync.core.FoldableMenuRegistry
+import dev.jwigankow.patches.sync.core.FoldableSection
 import dev.jwigankow.patches.sync.core.appendStringArrayResource
 import dev.jwigankow.patches.sync.core.appendStringResource
 import dev.jwigankow.patches.sync.core.foldableCorePatch
-import dev.jwigankow.patches.sync.core.hidePreferenceOnNonFoldables
 import dev.jwigankow.patches.sync.core.indexOfMethodCall
-import dev.jwigankow.patches.sync.core.preferenceSetVisibleSignature
+import dev.jwigankow.patches.sync.core.indexOfOpcode
 import dev.jwigankow.patches.sync.core.registerExtensionInOnCreate
 import dev.jwigankow.patches.sync.core.toMethodSignature
 
@@ -70,7 +70,7 @@ private object BottomSheetOnViewCreatedFingerprint : Fingerprint(
 @Suppress("unused")
 val unfoldedBottomSheetsPatch = patch(
     name = "Unfolded bottom sheets",
-    description = "Adds unfolded bottom sheet width and tap-side anchoring options in Tablet settings.",
+    description = "Adds unfolded bottom sheet width and tap-side anchoring options in Foldable settings (works with or without Tablet mode).",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_SYNC)
@@ -85,33 +85,34 @@ val unfoldedBottomSheetsPatch = patch(
         appendStringArrayResource(VALUES_NAME, listOf("60", "70", "80", "90", "100"))
         appendStringResource(DEFAULT_NAME, "80")
 
-        resourceXml("res/xml/cat_tablet.xml").use { xml ->
-            val foldablePref = xml.elementByAttribute("android:key", "tablet_foldable")
-            val parent = foldablePref.parent
-                ?: throw PatchException("Could not find parent category for tablet_foldable")
-            parent.insertChild(
-                foldablePref.index + 1,
-                "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncListPreference",
-            ) {
-                setAttribute("android:entries", "@array/$ENTRIES_NAME")
-                setAttribute("android:entryValues", "@array/$VALUES_NAME")
-                setAttribute("android:title", "Bottom sheet width (unfolded)")
-                setAttribute("android:key", WIDTH_PREF_KEY)
-                setAttribute("android:defaultValue", "@string/$DEFAULT_NAME")
-            }
-            parent.insertChild(
-                foldablePref.index + 2,
-                "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncCheckBoxPreference",
-            ) {
-                setAttribute("android:title", "Anchor bottom sheets to tap side (unfolded)")
-                setAttribute("android:key", ANCHOR_PREF_KEY)
-                setAttribute("android:defaultValue", "false")
-            }
-        }
+        FoldableMenuRegistry.register(
+            FoldableSection.BOTTOM_SHEETS,
+            "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncListPreference",
+            linkedMapOf(
+                "android:entries" to "@array/$ENTRIES_NAME",
+                "android:entryValues" to "@array/$VALUES_NAME",
+                "android:title" to "Bottom sheet width (unfolded)",
+                "android:summary" to "%s",
+                "android:key" to WIDTH_PREF_KEY,
+                "android:defaultValue" to "@string/$DEFAULT_NAME",
+            ),
+        )
+        FoldableMenuRegistry.register(
+            FoldableSection.BOTTOM_SHEETS,
+            "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncCheckBoxPreference",
+            linkedMapOf(
+                "android:title" to "Anchor bottom sheets to tap side (unfolded)",
+                "android:summary" to "Anchor bottom sheets to the side you tapped when unfolded",
+                "android:key" to ANCHOR_PREF_KEY,
+                "android:defaultValue" to "false",
+            ),
+        )
 
         registerExtensionInOnCreate(EXTENSION_CLASS)
 
-        // Override the hardcoded 0.8f unfolded bottom sheet width in s9/f$a.onShow.
+        // Apply custom unfolded bottom sheet width on every path in s9/f$a.onShow
+        // (even when Tablet mode / Foldable display support is off) by hooking right
+        // after the post-width-block d4() move-result check.
         BottomSheetOnShowFingerprint.let { match ->
             val windowWidthSig = match.instructionMatches[0].methodReference.toMethodSignature()
             match.method.apply {
@@ -123,15 +124,23 @@ val unfoldedBottomSheetsPatch = patch(
                 if (litIdx < 0) {
                     throw PatchException("0.8f literal not found in BottomSheet onShow")
                 }
-                val reqIdx = indexOfMethodCall(
+                val firstReqIdx = indexOfMethodCall(
                     definingClass = "Landroid/widget/FrameLayout;",
                     name = "requestLayout",
                     startIndex = litIdx,
                 )
-                val frameLayoutReg = (instructions[reqIdx] as FiveRegisterInstruction).registerC
+                val frameLayoutReg = (instructions[firstReqIdx] as FiveRegisterInstruction).registerC
+                var lastReqIdx = firstReqIdx
+                for (i in firstReqIdx + 1 until instructions.size) {
+                    val ref = (instructions[i] as? ReferenceInstruction)?.reference as? MethodReference
+                    if (ref?.definingClass == "Landroid/widget/FrameLayout;" && ref.name == "requestLayout") {
+                        lastReqIdx = i
+                    }
+                }
+                val d4MoveResultIdx = indexOfOpcode(Opcode.MOVE_RESULT, lastReqIdx + 1)
 
                 addInstructions(
-                    reqIdx + 1,
+                    d4MoveResultIdx + 1,
                     """
                         invoke-static {}, $windowWidthSig
                         move-result t0
@@ -185,21 +194,5 @@ val unfoldedBottomSheetsPatch = patch(
                 )
             }
         }
-
-        val findPrefSig = PreferencesTabletFragmentFingerprint.instructionMatches[1]
-            .methodReference.toMethodSignature()
-        val setVisibleSig = preferenceSetVisibleSignature()
-        hidePreferenceOnNonFoldables(
-            PreferencesTabletFragmentFingerprint.method,
-            findPrefSig,
-            setVisibleSig,
-            WIDTH_PREF_KEY,
-        )
-        hidePreferenceOnNonFoldables(
-            PreferencesTabletFragmentFingerprint.method,
-            findPrefSig,
-            setVisibleSig,
-            ANCHOR_PREF_KEY,
-        )
     }
 }

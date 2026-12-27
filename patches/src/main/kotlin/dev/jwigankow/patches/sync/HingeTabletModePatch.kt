@@ -12,6 +12,8 @@ import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import dev.jwigankow.patches.shared.Constants.COMPATIBILITY_SYNC
 import dev.jwigankow.patches.sync.core.FOLDABLE_STATE_CLASS
+import dev.jwigankow.patches.sync.core.FoldableMenuRegistry
+import dev.jwigankow.patches.sync.core.FoldableSection
 import dev.jwigankow.patches.sync.core.SETTINGS_CLASS
 import dev.jwigankow.patches.sync.core.foldableCorePatch
 import dev.jwigankow.patches.sync.core.hidePreferenceOnNonFoldables
@@ -100,6 +102,31 @@ val hingeTabletModePatch = patch(
     dependsOn(foldableCorePatch)
 
     execute {
+        FoldableMenuRegistry.register(
+            FoldableSection.TABLET_AND_DUAL_PANE,
+            "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncCheckBoxPreference",
+            linkedMapOf(
+                "android:icon" to "@drawable/outline_screen_rotation_24",
+                "android:title" to "Foldable display support",
+                "android:key" to "tablet_foldable",
+                "android:summary" to "Automatically adjust the UI depending on fold state",
+                "android:defaultValue" to "false",
+            ),
+        )
+
+        val prefAttrs = linkedMapOf(
+            "android:icon" to "@drawable/outline_dual_pane",
+            "android:title" to "Dual pane (unfolded)",
+            "android:summary" to "Show comments next to posts when unfolded",
+            "android:key" to PREF_KEY,
+            "android:defaultValue" to "false",
+        )
+        FoldableMenuRegistry.register(
+            FoldableSection.TABLET_AND_DUAL_PANE,
+            "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncCheckBoxPreference",
+            prefAttrs,
+        )
+
         resourceXml("res/xml/cat_tablet.xml").use { xml ->
             val dualPanePortrait = xml.elementByAttribute("android:key", "tablet_dual_pane_portrait")
             val parent = dualPanePortrait.parent
@@ -108,9 +135,7 @@ val hingeTabletModePatch = patch(
                 dualPanePortrait.index + 1,
                 "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncCheckBoxPreference",
             ) {
-                setAttribute("android:title", "Dual pane (unfolded)")
-                setAttribute("android:key", PREF_KEY)
-                setAttribute("android:defaultValue", "false")
+                prefAttrs.forEach { (k, v) -> setAttribute(k, v) }
             }
         }
 

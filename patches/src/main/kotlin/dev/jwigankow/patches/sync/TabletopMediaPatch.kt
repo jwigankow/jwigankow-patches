@@ -8,6 +8,8 @@ import app.morphe.patcher.patch.resourceXml
 import app.morphe.patcher.string
 import com.android.tools.smali.dexlib2.Opcode
 import dev.jwigankow.patches.shared.Constants.COMPATIBILITY_SYNC
+import dev.jwigankow.patches.sync.core.FoldableMenuRegistry
+import dev.jwigankow.patches.sync.core.FoldableSection
 import dev.jwigankow.patches.sync.core.foldableCorePatch
 import dev.jwigankow.patches.sync.core.hidePreferenceOnNonFoldables
 import dev.jwigankow.patches.sync.core.indexOfOpcode
@@ -40,6 +42,18 @@ val tabletopMediaPatch = patch(
     dependsOn(foldableCorePatch)
 
     execute {
+        val prefAttrs = linkedMapOf(
+            "android:title" to "Tabletop mode for media viewer",
+            "android:summary" to "Move media to the top half when half-folded (60°–140°)",
+            "android:key" to PREF_KEY,
+            "android:defaultValue" to "true",
+        )
+        FoldableMenuRegistry.register(
+            FoldableSection.MEDIA,
+            "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncCheckBoxPreference",
+            prefAttrs,
+        )
+
         resourceXml("res/xml/cat_images.xml").use { xml ->
             val autoRotate = xml.elementByAttribute("android:key", "view_auto_rotate")
             val parent = autoRotate.parent
@@ -48,9 +62,7 @@ val tabletopMediaPatch = patch(
                 autoRotate.index + 1,
                 "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncCheckBoxPreference",
             ) {
-                setAttribute("android:title", "Tabletop mode for media viewer")
-                setAttribute("android:key", PREF_KEY)
-                setAttribute("android:defaultValue", "true")
+                prefAttrs.forEach { (k, v) -> setAttribute(k, v) }
             }
         }
 

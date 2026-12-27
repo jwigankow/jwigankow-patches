@@ -14,6 +14,8 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import dev.jwigankow.patches.shared.Constants.COMPATIBILITY_SYNC
+import dev.jwigankow.patches.sync.core.FoldableMenuRegistry
+import dev.jwigankow.patches.sync.core.FoldableSection
 import dev.jwigankow.patches.sync.core.SETTINGS_CLASS
 import dev.jwigankow.patches.sync.core.appendStringArrayResource
 import dev.jwigankow.patches.sync.core.appendStringResource
@@ -86,6 +88,20 @@ val unfoldedFontSizePatch = patch(
         appendStringArrayResource(VALUES_NAME, listOf("-1", "0", "1", "2", "3", "4", "5", "6"))
         appendStringResource(DEFAULT_NAME, "-1")
 
+        val prefAttrs = linkedMapOf(
+            "android:entries" to "@array/$ENTRIES_NAME",
+            "android:entryValues" to "@array/$VALUES_NAME",
+            "android:title" to "Base font size (unfolded)",
+            "android:summary" to "%s",
+            "android:key" to PREF_KEY,
+            "android:defaultValue" to "@string/$DEFAULT_NAME",
+        )
+        FoldableMenuRegistry.register(
+            FoldableSection.DISPLAY_AND_TEXT,
+            "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncListPreference",
+            prefAttrs,
+        )
+
         resourceXml("res/xml/cat_general.xml").use { xml ->
             val fontPref = xml.elementByAttribute("android:key", "fontsize_preference")
             val parent = fontPref.parent
@@ -94,11 +110,7 @@ val unfoldedFontSizePatch = patch(
                 fontPref.index + 1,
                 "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncListPreference",
             ) {
-                setAttribute("android:entries", "@array/$ENTRIES_NAME")
-                setAttribute("android:entryValues", "@array/$VALUES_NAME")
-                setAttribute("android:title", "Base font size (unfolded)")
-                setAttribute("android:key", PREF_KEY)
-                setAttribute("android:defaultValue", "@string/$DEFAULT_NAME")
+                prefAttrs.forEach { (k, v) -> setAttribute(k, v) }
             }
         }
 

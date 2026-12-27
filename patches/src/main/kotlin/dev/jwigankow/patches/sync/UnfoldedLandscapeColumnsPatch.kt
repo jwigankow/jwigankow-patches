@@ -10,6 +10,8 @@ import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import dev.jwigankow.patches.shared.Constants.COMPATIBILITY_SYNC
 import dev.jwigankow.patches.sync.core.FOLDABLE_STATE_CLASS
+import dev.jwigankow.patches.sync.core.FoldableMenuRegistry
+import dev.jwigankow.patches.sync.core.FoldableSection
 import dev.jwigankow.patches.sync.core.SETTINGS_CLASS
 import dev.jwigankow.patches.sync.core.SettingsLoadFingerprint
 import dev.jwigankow.patches.sync.core.SyncListPreferenceBindFingerprint
@@ -45,6 +47,20 @@ val unfoldedLandscapeColumnsPatch = patch(
         appendStringArrayResource(VALUES_NAME, listOf("0", "1", "2", "3", "4", "5"))
         appendStringResource(DEFAULT_NAME, "0")
 
+        val prefAttrs = linkedMapOf(
+            "android:entries" to "@array/$ENTRIES_NAME",
+            "android:entryValues" to "@array/$VALUES_NAME",
+            "android:title" to "Columns (unfolded landscape)",
+            "android:summary" to "%s",
+            "android:key" to PREF_KEY,
+            "android:defaultValue" to "@string/$DEFAULT_NAME",
+        )
+        FoldableMenuRegistry.register(
+            FoldableSection.FEED_AND_CARDS,
+            "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncListPreference",
+            prefAttrs,
+        )
+
         resourceXml("res/xml/cat_post_card_view.xml").use { xml ->
             val landscapePref = xml.elementByAttribute("android:key", "post_columns_landscape")
             val parent = landscapePref.parent
@@ -53,11 +69,7 @@ val unfoldedLandscapeColumnsPatch = patch(
                 landscapePref.index + 1,
                 "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncListPreference",
             ) {
-                setAttribute("android:entries", "@array/$ENTRIES_NAME")
-                setAttribute("android:entryValues", "@array/$VALUES_NAME")
-                setAttribute("android:title", "Columns (unfolded landscape)")
-                setAttribute("android:key", PREF_KEY)
-                setAttribute("android:defaultValue", "@string/$DEFAULT_NAME")
+                prefAttrs.forEach { (k, v) -> setAttribute(k, v) }
             }
         }
 

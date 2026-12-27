@@ -10,6 +10,8 @@ import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import dev.jwigankow.patches.shared.Constants.COMPATIBILITY_SYNC
 import dev.jwigankow.patches.sync.core.FOLDABLE_STATE_CLASS
+import dev.jwigankow.patches.sync.core.FoldableMenuRegistry
+import dev.jwigankow.patches.sync.core.FoldableSection
 import dev.jwigankow.patches.sync.core.SETTINGS_CLASS
 import dev.jwigankow.patches.sync.core.SettingsLoadFingerprint
 import dev.jwigankow.patches.sync.core.SyncListPreferenceBindFingerprint
@@ -41,6 +43,20 @@ val foldableColumnsPatch = patch(
     execute {
         appendStringResource(PREF_KEY, DEFAULT_COLUMNS)
 
+        val prefAttrs = linkedMapOf(
+            "android:entries" to "@array/columns",
+            "android:entryValues" to "@array/columns",
+            "android:title" to "Columns (unfolded)",
+            "android:summary" to "%s",
+            "android:key" to PREF_KEY,
+            "android:defaultValue" to "@string/$PREF_KEY",
+        )
+        FoldableMenuRegistry.register(
+            FoldableSection.FEED_AND_CARDS,
+            "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncListPreference",
+            prefAttrs,
+        )
+
         resourceXml("res/xml/cat_post_card_view.xml").use { xml ->
             val portraitPref = xml.elementByAttribute("android:key", PORTRAIT_PREF_KEY)
             val parent = portraitPref.parent
@@ -49,11 +65,7 @@ val foldableColumnsPatch = patch(
                 portraitPref.index + 1,
                 "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncListPreference",
             ) {
-                setAttribute("android:entries", "@array/columns")
-                setAttribute("android:entryValues", "@array/columns")
-                setAttribute("android:title", "Columns (unfolded)")
-                setAttribute("android:key", PREF_KEY)
-                setAttribute("android:defaultValue", "@string/$PREF_KEY")
+                prefAttrs.forEach { (k, v) -> setAttribute(k, v) }
             }
         }
 

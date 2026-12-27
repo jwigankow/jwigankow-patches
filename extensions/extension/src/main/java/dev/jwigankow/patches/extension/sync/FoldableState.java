@@ -61,6 +61,24 @@ public final class FoldableState {
     private static volatile boolean lastTabletopState;
     private static volatile float lastAngle;
     private static volatile SharedPreferences activePrefs;
+    private static SharedPreferences observedPrefs;
+
+    private static final SharedPreferences.OnSharedPreferenceChangeListener PREF_CHANGE_LISTENER =
+            new SharedPreferences.OnSharedPreferenceChangeListener() {
+                @Override
+                public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+                    if (key == null) {
+                        return;
+                    }
+                    if ("post_columns_unfolded".equals(key)
+                            || key.startsWith("foldable_")
+                            || REGISTERED_SETTING_KEYS.contains(key)) {
+                        for (Runnable listener : SETTINGS_RELOAD_LISTENERS) {
+                            listener.run();
+                        }
+                    }
+                }
+            };
 
     private static Context appContext;
     private static SensorManager sensorManager;
@@ -264,6 +282,13 @@ public final class FoldableState {
 
     public static void onSettingsLoaded(SharedPreferences prefs) {
         activePrefs = prefs;
+        if (prefs != null && prefs != observedPrefs) {
+            if (observedPrefs != null) {
+                observedPrefs.unregisterOnSharedPreferenceChangeListener(PREF_CHANGE_LISTENER);
+            }
+            prefs.registerOnSharedPreferenceChangeListener(PREF_CHANGE_LISTENER);
+            observedPrefs = prefs;
+        }
         for (Runnable listener : SETTINGS_RELOAD_LISTENERS) {
             listener.run();
         }
