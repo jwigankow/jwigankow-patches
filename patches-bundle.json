@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-27T21:28:23",
-  "description": "## 1.0.0 (2026-12-27)\n\n### ✨ New Features\n\n* Add Columns (unfolded) patch for Sync for Reddit ([381f666](https://github.com/jwigankow/sync-foldable/commit/381f666c24e042bed56b8fc746e40a1d129518fa))",
-  "download_url": "https://github.com/jwigankow/sync-foldable/releases/download/v1.0.0/patches-1.0.0.mpp",
+  "created_at": "2026-12-27T21:44:51",
+  "description": "## [1.0.1](https://github.com/jwigankow/jwigankow-patches/compare/v1.0.0...v1.0.1) (2026-12-27)\n\n### 🐛 Bug Fixes\n\n* Rename project and update bundle metadata to jwigankow-patches ([11320b6](https://github.com/jwigankow/jwigankow-patches/commit/11320b6448f3a2ddc5d1189bb0b5fabeda4613b2))",
+  "download_url": "https://github.com/jwigankow/jwigankow-patches/releases/download/v1.0.1/patches-1.0.1.mpp",
   "signature_download_url": "",
-  "version": "1.0.0"
+  "version": "1.0.1"
 }
