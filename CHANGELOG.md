@@ -1,3 +1,9 @@
+## [1.2.0](https://github.com/jwigankow/jwigankow-patches/compare/v1.1.1...v1.2.0) (2026-12-27)
+
+### ✨ New Features
+
+* Add Foldable settings menu and improve option placement ([395215a](https://github.com/jwigankow/jwigankow-patches/commit/395215ac95036b13324482b39b1fd2e6e96c8ce3))
+
 ## [1.1.1](https://github.com/jwigankow/jwigankow-patches/compare/v1.1.0...v1.1.1) (2026-12-27)
 
 ### 🐛 Bug Fixes

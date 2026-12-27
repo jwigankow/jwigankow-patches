@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.1.1** (`main`) · **10 patches** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.2.0** (`main`) · **10 patches** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -15,7 +15,7 @@
 | **Foldable columns** | Adds a "Columns (unfolded)" option for Cards view in portrait mode on foldable devices. |
 | **Hinge-aware tablet mode** | Drives Sync's foldable tablet mode with the hinge angle sensor and adds a "Dual pane (unfolded)" toggle in Tablet settings. |
 | **Tabletop media mode** | Moves media to the top half of the screen when the foldable is half-folded (60°–140°). |
-| **Unfolded bottom sheets** | Adds unfolded bottom sheet width and tap-side anchoring options in Tablet settings. |
+| **Unfolded bottom sheets** | Adds unfolded bottom sheet width and tap-side anchoring options in Foldable settings (works with or without Tablet mode). |
 | **Unfolded font size** | Adds a "Base font size (unfolded)" option in General settings for foldable devices. |
 | **Unfolded landscape columns** | Adds a "Columns (unfolded landscape)" option for Cards view on foldable devices. |
 | **Unfolded media layout** | Adds unfolded gallery grid column count (Media settings) and card preview max height (Cards settings) options. |
