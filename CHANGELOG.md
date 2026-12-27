@@ -1,3 +1,9 @@
+## [1.0.1](https://github.com/jwigankow/jwigankow-patches/compare/v1.0.0...v1.0.1) (2026-12-27)
+
+### 🐛 Bug Fixes
+
+* Rename project and update bundle metadata to jwigankow-patches ([11320b6](https://github.com/jwigankow/jwigankow-patches/commit/11320b6448f3a2ddc5d1189bb0b5fabeda4613b2))
+
 ## 1.0.0 (2026-12-27)
 
 ### ✨ New Features
