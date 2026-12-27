@@ -1,0 +1,60 @@
+package dev.jwigankow.patches.sync.core
+
+import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.patch.patch
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+
+internal val foldableCorePatch = patch {
+    extendWith("extensions/sync.mpe")
+
+    execute {
+        // Initialize hinge-angle sensor monitoring and Activity lifecycle tracking.
+        RedditApplicationOnCreateFingerprint.method.addInstruction(
+            1,
+            "invoke-static { p0 }, $FOLDABLE_STATE_CLASS->init(Landroid/app/Application;)V",
+        )
+
+        // Notify foldable extension modules whenever Sync loads SharedPreferences.
+        SettingsLoadFingerprint.let { match ->
+            val getStringMatch = match.instructionMatches[3]
+            val landscapePutMatch = match.instructionMatches[4]
+            val prefsReg = getStringMatch.getInstruction<FiveRegisterInstruction>().registerC
+
+            match.method.addInstruction(
+                landscapePutMatch.index + 1,
+                "invoke-static { v$prefsReg }, $FOLDABLE_STATE_CLASS->onSettingsLoaded(Landroid/content/SharedPreferences;)V",
+            )
+        }
+
+        // Mix registered foldable preferences into Settings.getHash(boolean) so Sync
+        // automatically recreates activities when any foldable setting changes.
+        SettingsGetHashFingerprint.let { match ->
+            val returnMatch = match.instructionMatches[2]
+            val retReg = returnMatch.getInstruction<OneRegisterInstruction>().registerA
+
+            match.method.addInstructions(
+                returnMatch.index,
+                """
+                    invoke-static { v$retReg }, $FOLDABLE_STATE_CLASS->mixSettingsHash(I)I
+                    move-result v$retReg
+                """,
+            )
+        }
+
+        // Exclude foldable preferences from settings search on non-foldable devices.
+        SearchPreferencesFilterFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-static { p1 }, $FOLDABLE_STATE_CLASS->shouldIncludePreferenceInSearch(Ljava/lang/String;)Z
+                move-result t0
+                if-nez t0, :continue_search_filter
+                const/4 t0, 0x0
+                return t0
+                :continue_search_filter
+                nop
+            """,
+        )
+    }
+}

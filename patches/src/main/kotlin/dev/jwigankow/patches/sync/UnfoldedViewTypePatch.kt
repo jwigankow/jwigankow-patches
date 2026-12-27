@@ -1,0 +1,111 @@
+package dev.jwigankow.patches.sync
+
+import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.InstructionLocation.MatchAfterImmediately
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.methodCall
+import app.morphe.patcher.opcode
+import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.resourceXml
+import app.morphe.patcher.string
+import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import dev.jwigankow.patches.shared.Constants.COMPATIBILITY_SYNC
+import dev.jwigankow.patches.sync.core.appendStringArrayResource
+import dev.jwigankow.patches.sync.core.appendStringResource
+import dev.jwigankow.patches.sync.core.foldableCorePatch
+import dev.jwigankow.patches.sync.core.hidePreferenceOnNonFoldables
+import dev.jwigankow.patches.sync.core.preferenceSetVisibleSignature
+import dev.jwigankow.patches.sync.core.registerExtensionInOnCreate
+import dev.jwigankow.patches.sync.core.toMethodSignature
+
+private const val EXTENSION_CLASS =
+    "Ldev/jwigankow/patches/extension/sync/UnfoldedViewTypePatch;"
+private const val PREF_KEY = "foldable_view_type"
+private const val ENTRIES_NAME = "foldable_view_type_entries"
+private const val VALUES_NAME = "foldable_view_type_values"
+private const val DEFAULT_NAME = "foldable_view_type_default"
+
+private object PreferencesPostsFragmentFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("Landroid/os/Bundle;", "Ljava/lang/String;"),
+    filters = listOf(
+        string("post_sort_preference"),
+        methodCall(
+            returnType = "Landroidx/preference/Preference;",
+            parameters = listOf("Ljava/lang/CharSequence;"),
+        ),
+    ),
+)
+
+private object UiSingletonGetViewTypeFingerprint : Fingerprint(
+    classFingerprint = UiSingletonGetColumnsFingerprint,
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    returnType = "I",
+    parameters = emptyList(),
+    filters = listOf(
+        opcode(Opcode.SGET),
+        opcode(Opcode.RETURN, MatchAfterImmediately()),
+    ),
+)
+
+@Suppress("unused")
+val unfoldedViewTypePatch = patch(
+    name = "Unfolded view type",
+    description = "Adds a \"View type (unfolded)\" option in Posts settings to switch view mode automatically when unfolded.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_SYNC)
+
+    dependsOn(foldableCorePatch)
+
+    execute {
+        appendStringArrayResource(
+            ENTRIES_NAME,
+            listOf("Same as folded", "List", "Compact", "Smaller cards", "Small cards", "Cards", "Slides"),
+        )
+        appendStringArrayResource(VALUES_NAME, listOf("-1", "0", "1", "2", "3", "4", "5"))
+        appendStringResource(DEFAULT_NAME, "-1")
+
+        resourceXml("res/xml/cat_posts.xml").use { xml ->
+            val sortPref = xml.elementByAttribute("android:key", "post_sort_preference")
+            val parent = sortPref.parent
+                ?: throw PatchException("Could not find parent category for post_sort_preference")
+            parent.insertChild(
+                sortPref.index + 1,
+                "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncListPreference",
+            ) {
+                setAttribute("android:entries", "@array/$ENTRIES_NAME")
+                setAttribute("android:entryValues", "@array/$VALUES_NAME")
+                setAttribute("android:title", "View type (unfolded)")
+                setAttribute("android:key", PREF_KEY)
+                setAttribute("android:defaultValue", "@string/$DEFAULT_NAME")
+            }
+        }
+
+        registerExtensionInOnCreate(EXTENSION_CLASS)
+
+        UiSingletonGetViewTypeFingerprint.let { match ->
+            val returnMatch = match.instructionMatches[1]
+            val retReg = returnMatch.getInstruction<OneRegisterInstruction>().registerA
+            match.method.addInstructions(
+                returnMatch.index,
+                """
+                    invoke-static { v$retReg }, $EXTENSION_CLASS->resolveViewType(I)I
+                    move-result v$retReg
+                """,
+            )
+        }
+
+        val findPrefSig = PreferencesPostsFragmentFingerprint.instructionMatches[1]
+            .methodReference.toMethodSignature()
+        hidePreferenceOnNonFoldables(
+            PreferencesPostsFragmentFingerprint.method,
+            findPrefSig,
+            preferenceSetVisibleSignature(),
+            PREF_KEY,
+        )
+    }
+}
