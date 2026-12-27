@@ -11,12 +11,16 @@ import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceXml
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import dev.jwigankow.patches.shared.Constants.COMPATIBILITY_SYNC
 import dev.jwigankow.patches.sync.core.appendStringArrayResource
 import dev.jwigankow.patches.sync.core.appendStringResource
 import dev.jwigankow.patches.sync.core.foldableCorePatch
 import dev.jwigankow.patches.sync.core.hidePreferenceOnNonFoldables
+import dev.jwigankow.patches.sync.core.indexOfMethodCall
 import dev.jwigankow.patches.sync.core.preferenceSetVisibleSignature
 import dev.jwigankow.patches.sync.core.registerExtensionInOnCreate
 import dev.jwigankow.patches.sync.core.toMethodSignature
@@ -110,42 +114,76 @@ val unfoldedBottomSheetsPatch = patch(
         // Override the hardcoded 0.8f unfolded bottom sheet width in s9/f$a.onShow.
         BottomSheetOnShowFingerprint.let { match ->
             val windowWidthSig = match.instructionMatches[0].methodReference.toMethodSignature()
-            val requestLayoutMatch = match.instructionMatches[2]
-            val frameLayoutReg =
-                requestLayoutMatch.getInstruction<FiveRegisterInstruction>().registerC
+            match.method.apply {
+                val instructions = implementation!!.instructions
+                val widthFactorBits = 0.8f.toRawBits()
+                val litIdx = instructions.indexOfFirst { insn ->
+                    (insn as? NarrowLiteralInstruction)?.narrowLiteral == widthFactorBits
+                }
+                if (litIdx < 0) {
+                    throw PatchException("0.8f literal not found in BottomSheet onShow")
+                }
+                val reqIdx = indexOfMethodCall(
+                    definingClass = "Landroid/widget/FrameLayout;",
+                    name = "requestLayout",
+                    startIndex = litIdx,
+                )
+                val frameLayoutReg = (instructions[reqIdx] as FiveRegisterInstruction).registerC
 
-            match.method.addInstructions(
-                requestLayoutMatch.index + 1,
-                """
-                    invoke-static {}, $windowWidthSig
-                    move-result t0
-                    invoke-static { v$frameLayoutReg, t0 }, $EXTENSION_CLASS->applyBottomSheetWidth(Landroid/widget/FrameLayout;I)Z
-                """,
-            )
+                addInstructions(
+                    reqIdx + 1,
+                    """
+                        invoke-static {}, $windowWidthSig
+                        move-result t0
+                        invoke-static { v$frameLayoutReg, t0 }, $EXTENSION_CLASS->applyBottomSheetWidth(Landroid/widget/FrameLayout;I)Z
+                    """,
+                )
+            }
         }
 
         // Allow Sync's built-in side-anchoring code in s9/f.o2 to run in unfolded portrait too.
         // Inject at the higher index first so the lower index remains valid.
-        BottomSheetOnViewCreatedFingerprint.let { match ->
-            val secondMoveResult = match.instructionMatches[4]
-            val firstMoveResult = match.instructionMatches[1]
-            val secondReg = secondMoveResult.getInstruction<OneRegisterInstruction>().registerA
-            val firstReg = firstMoveResult.getInstruction<OneRegisterInstruction>().registerA
-
-            match.method.addInstructions(
-                secondMoveResult.index + 1,
-                """
-                    invoke-static { v$secondReg }, $EXTENSION_CLASS->overrideAnchorCheck(Z)Z
-                    move-result v$secondReg
-                """,
-            )
-            match.method.addInstructions(
-                firstMoveResult.index + 1,
-                """
-                    invoke-static { v$firstReg }, $EXTENSION_CLASS->overrideAnchorCheck(Z)Z
-                    move-result v$firstReg
-                """,
-            )
+        BottomSheetOnViewCreatedFingerprint.method.apply {
+            val instructions = implementation!!.instructions
+            val sentinelBits = (-1.0f).toRawBits()
+            val sentinelIdx = instructions.indexOfFirst { insn ->
+                (insn as? NarrowLiteralInstruction)?.narrowLiteral == sentinelBits
+            }
+            if (sentinelIdx < 0) {
+                throw PatchException("-1.0f literal not found in BottomSheet onViewCreated")
+            }
+            val moveResultIndices = mutableListOf<Int>()
+            for (i in sentinelIdx - 1 downTo 1) {
+                if (instructions[i].opcode == Opcode.MOVE_RESULT) {
+                    val prev = instructions[i - 1]
+                    val ref = (prev as? ReferenceInstruction)?.reference as? MethodReference
+                    if (prev.opcode == Opcode.INVOKE_STATIC &&
+                        ref != null &&
+                        ref.definingClass.startsWith("Lgb/") &&
+                        ref.returnType == "Z" &&
+                        ref.parameterTypes.isEmpty()
+                    ) {
+                        moveResultIndices.add(i)
+                        if (moveResultIndices.size == 2) {
+                            break
+                        }
+                    }
+                }
+            }
+            if (moveResultIndices.size < 2) {
+                throw PatchException("Expected 2 Lgb/ boolean checks before -1.0f in BottomSheet onViewCreated, found ${moveResultIndices.size}")
+            }
+            // moveResultIndices is already ordered from higher index to lower index.
+            for (moveIdx in moveResultIndices) {
+                val reg = (implementation!!.instructions[moveIdx] as OneRegisterInstruction).registerA
+                addInstructions(
+                    moveIdx + 1,
+                    """
+                        invoke-static { v$reg }, $EXTENSION_CLASS->overrideAnchorCheck(Z)Z
+                        move-result v$reg
+                    """,
+                )
+            }
         }
 
         val findPrefSig = PreferencesTabletFragmentFingerprint.instructionMatches[1]

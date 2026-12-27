@@ -19,6 +19,7 @@ import dev.jwigankow.patches.sync.core.appendStringArrayResource
 import dev.jwigankow.patches.sync.core.appendStringResource
 import dev.jwigankow.patches.sync.core.foldableCorePatch
 import dev.jwigankow.patches.sync.core.hidePreferenceOnNonFoldables
+import dev.jwigankow.patches.sync.core.indexOfFieldAccess
 import dev.jwigankow.patches.sync.core.preferenceSetVisibleSignature
 import dev.jwigankow.patches.sync.core.registerExtensionInOnCreate
 import dev.jwigankow.patches.sync.core.toMethodSignature
@@ -103,11 +104,16 @@ val unfoldedFontSizePatch = patch(
 
         registerExtensionInOnCreate(EXTENSION_CLASS)
 
-        SettingsFontSizeLoadFingerprint.let { match ->
-            val putMatch = match.instructionMatches[1]
-            val valReg = putMatch.getInstruction<TwoRegisterInstruction>().registerA
-            match.method.addInstructions(
-                putMatch.index,
+        SettingsFontSizeLoadFingerprint.method.apply {
+            val putIdx = indexOfFieldAccess(
+                Opcode.IPUT,
+                SETTINGS_CLASS,
+                "fontSize",
+                "I",
+            )
+            val valReg = (implementation!!.instructions[putIdx] as TwoRegisterInstruction).registerA
+            addInstructions(
+                putIdx,
                 """
                     invoke-static { v$valReg }, $EXTENSION_CLASS->onLoadedFontSize(I)I
                     move-result v$valReg
@@ -115,15 +121,20 @@ val unfoldedFontSizePatch = patch(
             )
         }
 
-        SettingsGetCurrentFingerprint.let { match ->
-            val returnMatch = match.instructionMatches[0]
-            val retReg = returnMatch.getInstruction<OneRegisterInstruction>().registerA
-            match.method.addInstructions(
-                returnMatch.index,
+        SettingsGetCurrentFingerprint.method.apply {
+            val instructions = implementation!!.instructions
+            val returnIdx = instructions.indexOfLast { it.opcode == Opcode.RETURN_OBJECT }
+            if (returnIdx < 0) {
+                throw PatchException("No return-object instruction found in SettingsSingleton.x")
+            }
+            val retReg = (instructions[returnIdx] as OneRegisterInstruction).registerA
+            addInstructions(
+                returnIdx,
                 """
                     invoke-static {}, $EXTENSION_CLASS->needsFontSync()Z
                     move-result t0
                     if-eqz t0, :skip_font_sync
+                    if-eqz v$retReg, :skip_font_sync
                     iget t0, v$retReg, $SETTINGS_CLASS->fontSize:I
                     invoke-static { t0 }, $EXTENSION_CLASS->syncFontSize(I)I
                     move-result t0

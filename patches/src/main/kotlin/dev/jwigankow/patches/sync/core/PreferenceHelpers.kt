@@ -2,13 +2,79 @@ package dev.jwigankow.patches.sync.core
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.resourceXml
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 internal fun MethodReference.toMethodSignature(): String =
     "$definingClass->$name(${parameterTypes.joinToString("")})$returnType"
+
+internal fun MutableMethod.indexOfFieldAccess(
+    opcode: Opcode,
+    definingClass: String,
+    name: String,
+    type: String,
+): Int {
+    val instructions = implementation!!.instructions
+    val idx = instructions.indexOfFirst { insn ->
+        insn.opcode == opcode &&
+            ((insn as? ReferenceInstruction)?.reference as? FieldReference)?.let { ref ->
+                ref.definingClass == definingClass && ref.name == name && ref.type == type
+            } == true
+    }
+    if (idx < 0) {
+        throw PatchException("Field access $opcode $definingClass->$name:$type not found in ${this.definingClass}->${this.name}")
+    }
+    return idx
+}
+
+internal fun MutableMethod.indexOfStringConst(value: String, startIndex: Int = 0): Int {
+    val instructions = implementation!!.instructions
+    for (i in startIndex until instructions.size) {
+        val insn = instructions[i]
+        if (insn.opcode == Opcode.CONST_STRING || insn.opcode == Opcode.CONST_STRING_JUMBO) {
+            val ref = (insn as? ReferenceInstruction)?.reference as? StringReference
+            if (ref?.string == value) {
+                return i
+            }
+        }
+    }
+    throw PatchException("String constant \"$value\" not found in $definingClass->$name from index $startIndex")
+}
+
+internal fun MutableMethod.indexOfMethodCall(
+    definingClass: String? = null,
+    name: String? = null,
+    returnType: String? = null,
+    startIndex: Int = 0,
+): Int {
+    val instructions = implementation!!.instructions
+    for (i in startIndex until instructions.size) {
+        val ref = (instructions[i] as? ReferenceInstruction)?.reference as? MethodReference ?: continue
+        if (definingClass != null && ref.definingClass != definingClass) continue
+        if (name != null && ref.name != name) continue
+        if (returnType != null && ref.returnType != returnType) continue
+        return i
+    }
+    throw PatchException(
+        "Method call ($definingClass->$name:$returnType) not found in ${this.definingClass}->${this.name} from index $startIndex",
+    )
+}
+
+internal fun MutableMethod.indexOfOpcode(opcode: Opcode, startIndex: Int = 0): Int {
+    val instructions = implementation!!.instructions
+    for (i in startIndex until instructions.size) {
+        if (instructions[i].opcode == opcode) {
+            return i
+        }
+    }
+    throw PatchException("Opcode $opcode not found in $definingClass->$name from index $startIndex")
+}
 
 internal fun appendStringResource(name: String, value: String) {
     resourceXml("res/values/strings.xml").use { strings ->
@@ -38,8 +104,19 @@ internal fun preferenceSetVisibleSignature(): String =
     }
 
 internal fun registerExtensionInOnCreate(extensionClass: String) {
-    RedditApplicationOnCreateFingerprint.method.addInstruction(
-        2,
+    val method = RedditApplicationOnCreateFingerprint.method
+    val instructions = method.implementation!!.instructions
+    val initIdx = instructions.indexOfFirst { insn ->
+        val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
+        ref?.definingClass == FOLDABLE_STATE_CLASS && ref.name == "init"
+    }
+    val insertIdx = if (initIdx >= 0) {
+        initIdx + 1
+    } else {
+        method.indexOfOpcode(Opcode.INVOKE_SUPER) + 1
+    }
+    method.addInstruction(
+        insertIdx,
         "invoke-static {}, $extensionClass->ensureRegistered()V",
     )
 }

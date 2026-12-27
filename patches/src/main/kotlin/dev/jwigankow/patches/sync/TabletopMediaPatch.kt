@@ -6,9 +6,11 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceXml
 import app.morphe.patcher.string
+import com.android.tools.smali.dexlib2.Opcode
 import dev.jwigankow.patches.shared.Constants.COMPATIBILITY_SYNC
 import dev.jwigankow.patches.sync.core.foldableCorePatch
 import dev.jwigankow.patches.sync.core.hidePreferenceOnNonFoldables
+import dev.jwigankow.patches.sync.core.indexOfOpcode
 import dev.jwigankow.patches.sync.core.preferenceSetVisibleSignature
 import dev.jwigankow.patches.sync.core.registerExtensionInOnCreate
 import dev.jwigankow.patches.sync.core.toMethodSignature
@@ -55,10 +57,12 @@ val tabletopMediaPatch = patch(
         registerExtensionInOnCreate(EXTENSION_CLASS)
 
         // Insert right after invoke-super(p1, p2) in ImageViewerFragment.onViewCreated.
-        ImageViewerOnViewCreatedFingerprint.method.addInstruction(
-            1,
-            "invoke-static { p1 }, $EXTENSION_CLASS->attach(Landroid/view/View;)V",
-        )
+        ImageViewerOnViewCreatedFingerprint.method.apply {
+            addInstruction(
+                indexOfOpcode(Opcode.INVOKE_SUPER) + 1,
+                "invoke-static { p1 }, $EXTENSION_CLASS->attach(Landroid/view/View;)V",
+            )
+        }
 
         hidePreferenceOnNonFoldables(
             PreferencesImagesFragmentFingerprint.method,

@@ -87,11 +87,15 @@ val unfoldedViewTypePatch = patch(
 
         registerExtensionInOnCreate(EXTENSION_CLASS)
 
-        UiSingletonGetViewTypeFingerprint.let { match ->
-            val returnMatch = match.instructionMatches[1]
-            val retReg = returnMatch.getInstruction<OneRegisterInstruction>().registerA
-            match.method.addInstructions(
-                returnMatch.index,
+        UiSingletonGetViewTypeFingerprint.method.apply {
+            val instructions = implementation!!.instructions
+            val returnIdx = instructions.indexOfLast { it.opcode == Opcode.RETURN }
+            if (returnIdx < 0) {
+                throw PatchException("No return instruction found in UiSingleton getViewType")
+            }
+            val retReg = (instructions[returnIdx] as OneRegisterInstruction).registerA
+            addInstructions(
+                returnIdx,
                 """
                     invoke-static { v$retReg }, $EXTENSION_CLASS->resolveViewType(I)I
                     move-result v$retReg

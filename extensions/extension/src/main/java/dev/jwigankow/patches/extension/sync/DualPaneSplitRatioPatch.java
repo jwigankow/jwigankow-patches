@@ -56,9 +56,12 @@ public final class DualPaneSplitRatioPatch {
         if (container.getChildCount() < 2) {
             return;
         }
+        if (hasSyncUpCustomPaneShare(container)) {
+            return;
+        }
         View leftPane = container.getChildAt(0);
-        View rightPane = container.getChildAt(1);
-        if (rightPane.getVisibility() != View.VISIBLE) {
+        View rightPane = findSecondPane(container);
+        if (rightPane == null || rightPane == leftPane || rightPane.getVisibility() != View.VISIBLE) {
             return;
         }
         ViewGroup.LayoutParams rawLeft = leftPane.getLayoutParams();
@@ -104,6 +107,26 @@ public final class DualPaneSplitRatioPatch {
             leftPane.setLayoutParams(leftLp);
             rightPane.setLayoutParams(rightLp);
         }
+    }
+
+    private static View findSecondPane(LinearLayout container) {
+        for (int i = 0; i < container.getChildCount(); i++) {
+            View child = container.getChildAt(i);
+            if ("TabletSecondPaneFrameLayout".equals(child.getClass().getSimpleName())) {
+                return child;
+            }
+        }
+        return container.getChildAt(1);
+    }
+
+    private static boolean hasSyncUpCustomPaneShare(LinearLayout container) {
+        if (!FoldableState.getBooleanPref("sync_up_panes_resize", false)) {
+            return false;
+        }
+        boolean landscape = container.getWidth() > container.getHeight();
+        String key = landscape ? "sync_up_panes_share_landscape" : "sync_up_panes_share_portrait";
+        String saved = FoldableState.getStringPref(key, "");
+        return saved != null && !saved.isEmpty();
     }
 
     private static void reload() {

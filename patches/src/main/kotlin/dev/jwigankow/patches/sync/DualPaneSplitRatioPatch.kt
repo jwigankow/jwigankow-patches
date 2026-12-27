@@ -13,6 +13,7 @@ import dev.jwigankow.patches.sync.core.appendStringArrayResource
 import dev.jwigankow.patches.sync.core.appendStringResource
 import dev.jwigankow.patches.sync.core.foldableCorePatch
 import dev.jwigankow.patches.sync.core.hidePreferenceOnNonFoldables
+import dev.jwigankow.patches.sync.core.indexOfOpcode
 import dev.jwigankow.patches.sync.core.preferenceSetVisibleSignature
 import dev.jwigankow.patches.sync.core.registerExtensionInOnCreate
 import dev.jwigankow.patches.sync.core.toMethodSignature
@@ -80,9 +81,9 @@ val dualPaneSplitRatioPatch = patch(
         registerExtensionInOnCreate(EXTENSION_CLASS)
 
         InsetTabletLinearLayoutInitFingerprint.method.apply {
-            val returnIndex = implementation!!.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
+            val afterSuperIdx = indexOfOpcode(Opcode.INVOKE_DIRECT) + 1
             addInstructions(
-                returnIndex,
+                afterSuperIdx,
                 """
                     invoke-static { p0 }, $EXTENSION_CLASS->applySplitRatio(Landroid/widget/LinearLayout;)V
                 """,

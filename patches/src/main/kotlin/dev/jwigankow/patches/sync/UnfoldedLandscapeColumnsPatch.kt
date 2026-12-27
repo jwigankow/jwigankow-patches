@@ -4,16 +4,21 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceXml
+import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import dev.jwigankow.patches.shared.Constants.COMPATIBILITY_SYNC
 import dev.jwigankow.patches.sync.core.FOLDABLE_STATE_CLASS
+import dev.jwigankow.patches.sync.core.SETTINGS_CLASS
 import dev.jwigankow.patches.sync.core.SettingsLoadFingerprint
 import dev.jwigankow.patches.sync.core.SyncListPreferenceBindFingerprint
 import dev.jwigankow.patches.sync.core.appendStringArrayResource
 import dev.jwigankow.patches.sync.core.appendStringResource
 import dev.jwigankow.patches.sync.core.foldableCorePatch
+import dev.jwigankow.patches.sync.core.indexOfFieldAccess
+import dev.jwigankow.patches.sync.core.indexOfMethodCall
+import dev.jwigankow.patches.sync.core.indexOfStringConst
 import dev.jwigankow.patches.sync.core.preferenceSetVisibleSignature
 import dev.jwigankow.patches.sync.core.registerExtensionInOnCreate
 import dev.jwigankow.patches.sync.core.toMethodSignature
@@ -59,11 +64,16 @@ val unfoldedLandscapeColumnsPatch = patch(
         registerExtensionInOnCreate(EXTENSION_CLASS)
 
         // Sync default landscape column count whenever Settings loads.
-        SettingsLoadFingerprint.let { match ->
-            val landscapePutMatch = match.instructionMatches[4]
-            val valReg = landscapePutMatch.getInstruction<TwoRegisterInstruction>().registerA
-            match.method.addInstructions(
-                landscapePutMatch.index + 1,
+        SettingsLoadFingerprint.method.apply {
+            val landscapePutIdx = indexOfFieldAccess(
+                Opcode.IPUT,
+                SETTINGS_CLASS,
+                "postColumnsLandscape",
+                "I",
+            )
+            val valReg = (implementation!!.instructions[landscapePutIdx] as TwoRegisterInstruction).registerA
+            addInstructions(
+                landscapePutIdx + 1,
                 """
                     invoke-static { v$valReg }, $EXTENSION_CLASS->setLandscapeColumns(I)V
                 """,
@@ -71,11 +81,16 @@ val unfoldedLandscapeColumnsPatch = patch(
         }
 
         // Override landscape column count when unfolded on foldables.
-        UiSingletonGetColumnsFingerprint.let { match ->
-            val landscapeGetMatch = match.instructionMatches[0]
-            val destReg = landscapeGetMatch.getInstruction<TwoRegisterInstruction>().registerA
-            match.method.addInstructions(
-                landscapeGetMatch.index + 1,
+        UiSingletonGetColumnsFingerprint.method.apply {
+            val landscapeGetIdx = indexOfFieldAccess(
+                Opcode.IGET,
+                SETTINGS_CLASS,
+                "postColumnsLandscape",
+                "I",
+            )
+            val destReg = (implementation!!.instructions[landscapeGetIdx] as TwoRegisterInstruction).registerA
+            addInstructions(
+                landscapeGetIdx + 1,
                 """
                     invoke-static { v$destReg }, $EXTENSION_CLASS->getLandscapeColumns(I)I
                     move-result v$destReg
@@ -96,27 +111,35 @@ val unfoldedLandscapeColumnsPatch = patch(
             val listenerInitRef = match.instructionMatches[4].methodReference
             val setListenerRef = match.instructionMatches[5].methodReference
 
-            match.method.addInstructions(
-                match.instructionMatches[5].index + 1,
-                """
-                    const-string t0, "$PREF_KEY"
-                    invoke-virtual { p0, t0 }, ${findPrefRef.toMethodSignature()}
-                    move-result-object t0
-                    if-eqz t0, :skip_unfolded_land_pref
-                    invoke-static {}, $FOLDABLE_STATE_CLASS->isFoldableDevice()Z
-                    move-result t1
-                    if-eqz t1, :hide_unfolded_land_pref
-                    new-instance t1, ${listenerClassType.type}
-                    invoke-direct { t1, p0 }, ${listenerInitRef.toMethodSignature()}
-                    invoke-virtual { t0, t1 }, ${setListenerRef.toMethodSignature()}
-                    goto :skip_unfolded_land_pref
-                    :hide_unfolded_land_pref
-                    const/4 t1, 0x0
-                    invoke-virtual { t0, t1 }, $setVisibleMethod
-                    :skip_unfolded_land_pref
-                    nop
-                """,
-            )
+            match.method.apply {
+                val strIdx = indexOfStringConst("post_columns_landscape")
+                val setListenerIdx = indexOfMethodCall(
+                    definingClass = "Landroidx/preference/Preference;",
+                    returnType = "V",
+                    startIndex = strIdx,
+                )
+                addInstructions(
+                    setListenerIdx + 1,
+                    """
+                        const-string t0, "$PREF_KEY"
+                        invoke-virtual { p0, t0 }, ${findPrefRef.toMethodSignature()}
+                        move-result-object t0
+                        if-eqz t0, :skip_unfolded_land_pref
+                        invoke-static {}, $FOLDABLE_STATE_CLASS->isFoldableDevice()Z
+                        move-result t1
+                        if-eqz t1, :hide_unfolded_land_pref
+                        new-instance t1, ${listenerClassType.type}
+                        invoke-direct { t1, p0 }, ${listenerInitRef.toMethodSignature()}
+                        invoke-virtual { t0, t1 }, ${setListenerRef.toMethodSignature()}
+                        goto :skip_unfolded_land_pref
+                        :hide_unfolded_land_pref
+                        const/4 t1, 0x0
+                        invoke-virtual { t0, t1 }, $setVisibleMethod
+                        :skip_unfolded_land_pref
+                        nop
+                    """,
+                )
+            }
         }
 
         CardViewColumnsLandscapeChangeFingerprint.method.addInstructions(
