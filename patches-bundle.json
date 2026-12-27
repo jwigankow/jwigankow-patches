@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-27T22:36:01",
-  "description": "## [1.1.1](https://github.com/jwigankow/jwigankow-patches/compare/v1.1.0...v1.1.1) (2026-12-27)\n\n### 🐛 Bug Fixes\n\n* Resolve instruction indices live to prevent crash with sync-up ([98f1c6b](https://github.com/jwigankow/jwigankow-patches/commit/98f1c6b18ae5d69d9b871feb7d48e7d50d80319c))",
-  "download_url": "https://github.com/jwigankow/jwigankow-patches/releases/download/v1.1.1/patches-1.1.1.mpp",
+  "created_at": "2026-12-27T23:14:19",
+  "description": "## [1.2.0](https://github.com/jwigankow/jwigankow-patches/compare/v1.1.1...v1.2.0) (2026-12-27)\n\n### ✨ New Features\n\n* Add Foldable settings menu and improve option placement ([395215a](https://github.com/jwigankow/jwigankow-patches/commit/395215ac95036b13324482b39b1fd2e6e96c8ce3))",
+  "download_url": "https://github.com/jwigankow/jwigankow-patches/releases/download/v1.2.0/patches-1.2.0.mpp",
   "signature_download_url": "",
-  "version": "1.1.1"
+  "version": "1.2.0"
 }
