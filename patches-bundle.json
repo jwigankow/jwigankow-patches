@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-27T22:06:55",
-  "description": "## [1.1.0](https://github.com/jwigankow/jwigankow-patches/compare/v1.0.1...v1.1.0) (2026-12-27)\n\n### ✨ New Features\n\n* Add 9 foldable patches for Sync for Reddit ([1c0d3df](https://github.com/jwigankow/jwigankow-patches/commit/1c0d3dfe403dad3106e694ad3b01e9ebc0b6cd7e))",
-  "download_url": "https://github.com/jwigankow/jwigankow-patches/releases/download/v1.1.0/patches-1.1.0.mpp",
+  "created_at": "2026-12-27T22:36:01",
+  "description": "## [1.1.1](https://github.com/jwigankow/jwigankow-patches/compare/v1.1.0...v1.1.1) (2026-12-27)\n\n### 🐛 Bug Fixes\n\n* Resolve instruction indices live to prevent crash with sync-up ([98f1c6b](https://github.com/jwigankow/jwigankow-patches/commit/98f1c6b18ae5d69d9b871feb7d48e7d50d80319c))",
+  "download_url": "https://github.com/jwigankow/jwigankow-patches/releases/download/v1.1.1/patches-1.1.1.mpp",
   "signature_download_url": "",
-  "version": "1.1.0"
+  "version": "1.1.1"
 }
