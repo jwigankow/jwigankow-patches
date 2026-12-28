@@ -1,3 +1,9 @@
+## [1.2.1](https://github.com/jwigankow/jwigankow-patches/compare/v1.2.0...v1.2.1) (2026-12-28)
+
+### 🐛 Bug Fixes
+
+* Replace shrunk Foldable icon and fix settings search hook order ([339036f](https://github.com/jwigankow/jwigankow-patches/commit/339036f3f4f910bc2b3fd2b0b24056a4b8cb810a))
+
 ## [1.2.0](https://github.com/jwigankow/jwigankow-patches/compare/v1.1.1...v1.2.0) (2026-12-27)
 
 ### ✨ New Features
