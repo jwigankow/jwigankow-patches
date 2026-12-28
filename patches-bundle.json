@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-27T23:14:19",
-  "description": "## [1.2.0](https://github.com/jwigankow/jwigankow-patches/compare/v1.1.1...v1.2.0) (2026-12-27)\n\n### ✨ New Features\n\n* Add Foldable settings menu and improve option placement ([395215a](https://github.com/jwigankow/jwigankow-patches/commit/395215ac95036b13324482b39b1fd2e6e96c8ce3))",
-  "download_url": "https://github.com/jwigankow/jwigankow-patches/releases/download/v1.2.0/patches-1.2.0.mpp",
+  "created_at": "2026-12-28T08:52:13",
+  "description": "## [1.2.1](https://github.com/jwigankow/jwigankow-patches/compare/v1.2.0...v1.2.1) (2026-12-28)\n\n### 🐛 Bug Fixes\n\n* Replace shrunk Foldable icon and fix settings search hook order ([339036f](https://github.com/jwigankow/jwigankow-patches/commit/339036f3f4f910bc2b3fd2b0b24056a4b8cb810a))",
+  "download_url": "https://github.com/jwigankow/jwigankow-patches/releases/download/v1.2.1/patches-1.2.1.mpp",
   "signature_download_url": "",
-  "version": "1.2.0"
+  "version": "1.2.1"
 }
