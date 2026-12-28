@@ -11,7 +11,7 @@ public class FoldableSettingsFragment extends pa.d {
     public static final int SCREEN_ID = 9000;
     private static final String XML_NAME = "cat_foldable";
     private static final String TITLE = "Foldable";
-    private static final String ICON_NAME = "outline_devices_24";
+    private static final String ICON_NAME = "outline_dual_pane";
 
     private static final ArrayList<Object> SEARCH_ENTRIES = new ArrayList<>();
 

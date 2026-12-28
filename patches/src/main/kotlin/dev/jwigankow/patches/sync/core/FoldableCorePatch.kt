@@ -141,12 +141,16 @@ internal val foldableCorePatch = patch {
         val o3Sig = SearchPreferencesInitFingerprint.instructionMatches[0]
             .methodReference.toMethodSignature()
         SearchPreferencesInitFingerprint.method.apply {
-            val returnIdx = implementation!!.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
-            if (returnIdx < 0) {
-                throw PatchException("No return-void instruction found in SearchPreferencesFragment.C3")
+            val firstO3Idx = implementation!!.instructions.indexOfFirst { instr ->
+                instr.opcode == Opcode.INVOKE_VIRTUAL &&
+                    ((instr as? ReferenceInstruction)?.reference as? MethodReference)
+                        ?.toMethodSignature() == o3Sig
+            }
+            if (firstO3Idx < 0) {
+                throw PatchException("No O3 call found in SearchPreferencesFragment.C3")
             }
             addInstructions(
-                returnIdx,
+                firstO3Idx + 1,
                 """
                     invoke-static {}, $FOLDABLE_STATE_CLASS->isFoldableDevice()Z
                     move-result t0
@@ -166,12 +170,16 @@ internal val foldableCorePatch = patch {
         val l3Sig = SearchPreferencesQueryFingerprint.instructionMatches[1]
             .methodReference.toMethodSignature()
         SearchPreferencesQueryFingerprint.method.apply {
-            val returnIdx = implementation!!.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
-            if (returnIdx < 0) {
-                throw PatchException("No return-void instruction found in SearchPreferencesFragment.S3")
+            val firstL3Idx = implementation!!.instructions.indexOfFirst { instr ->
+                (instr.opcode == Opcode.INVOKE_VIRTUAL || instr.opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
+                    ((instr as? ReferenceInstruction)?.reference as? MethodReference)
+                        ?.toMethodSignature() == l3Sig
+            }
+            if (firstL3Idx < 0) {
+                throw PatchException("No L3 call found in SearchPreferencesFragment.S3")
             }
             addInstructions(
-                returnIdx,
+                firstL3Idx + 1,
                 """
                     invoke-static {}, $FOLDABLE_STATE_CLASS->isFoldableDevice()Z
                     move-result v0
@@ -210,7 +218,7 @@ internal val foldableCorePatch = patch {
                 ) {
                     setAttribute("android:title", "Foldable")
                     setAttribute("android:summary", "Columns, layout, media & posture options for foldables")
-                    setAttribute("app:custom_icon", "@drawable/outline_devices_24")
+                    setAttribute("app:custom_icon", "@drawable/outline_dual_pane")
                     setAttribute("app:preference_ref", "@integer/FOLDABLE")
                 }
             }
