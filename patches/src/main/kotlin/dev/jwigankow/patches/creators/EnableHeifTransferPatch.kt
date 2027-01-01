@@ -50,7 +50,7 @@ val enableHeifTransferPatch = bytecodePatch(
                     getFormatIdx + 2,
                     """
                         sget-object t0, $ENUM_FILE_FORMAT->HEIF:$ENUM_FILE_FORMAT
-                        if-eq $fmtReg, t0, :not_heif_copy
+                        if-ne $fmtReg, t0, :not_heif_copy
                         const/4 t0, 0x1
                         return t0
                         :not_heif_copy
