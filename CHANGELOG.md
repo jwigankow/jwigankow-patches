@@ -1,3 +1,9 @@
+## [1.3.2](https://github.com/jwigankow/jwigankow-patches/compare/v1.3.1...v1.3.2) (2027-01-01)
+
+### 🐛 Bug Fixes
+
+* Gate background Wi-Fi NetworkCallback and getConnectionInfo location leaks ([0aece0d](https://github.com/jwigankow/jwigankow-patches/commit/0aece0d8960cc770e3fbb9962706589dca1e854c))
+
 ## [1.3.1](https://github.com/jwigankow/jwigankow-patches/compare/v1.3.0...v1.3.1) (2027-01-01)
 
 ### 🐛 Bug Fixes
