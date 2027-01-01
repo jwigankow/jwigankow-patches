@@ -16,4 +16,17 @@ object Constants {
             )
         )
     )
+
+    val COMPATIBILITY_CREATORS = Compatibility(
+        name = "Creators' App",
+        packageName = "jp.co.sony.ips.portalapp",
+        apkFileType = ApkFileType.APKM,
+        appIconColor = 0x1A1A1A,
+        targets = listOf(
+            AppTarget(
+                version = "3.6.2",
+                minSdk = 33,
+            )
+        )
+    )
 }
