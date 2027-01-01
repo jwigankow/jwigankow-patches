@@ -90,6 +90,24 @@ internal val ConnectionObserverNotifyScanFingerprint = Fingerprint(
     },
 )
 
+internal val WifiUtilRequestActiveSsidFingerprint = Fingerprint(
+    returnType = "V",
+    parameters = listOf("Lkotlin/jvm/functions/Function1;"),
+    custom = { method, classDef ->
+        classDef.type == "Ljp/co/sony/ips/portalapp/wificonnection/WifiUtil;" &&
+            method.name == "requestActiveNetworkSsid"
+    },
+)
+
+internal val ProTUpdateSignalLevelFingerprint = Fingerprint(
+    returnType = "V",
+    parameters = emptyList(),
+    custom = { method, classDef ->
+        classDef.type == "Ljp/co/sony/ips/portalapp/toppage/devicetab/controller/ProTSimpleDifferenceTransferStatusController;" &&
+            method.name == "updateSignalLevelIndication"
+    },
+)
+
 // --- HEIF image transfer fingerprints ---
 
 internal val PtpPullItemCanCopyFingerprint = Fingerprint(
