@@ -1,3 +1,9 @@
+## [1.3.1](https://github.com/jwigankow/jwigankow-patches/compare/v1.3.0...v1.3.1) (2027-01-01)
+
+### 🐛 Bug Fixes
+
+* Correct inverted HEIF branch condition in PTP canCopy hooks ([9ccfb7a](https://github.com/jwigankow/jwigankow-patches/commit/9ccfb7adbf85ef72f0a8c50a1dfff2e1ea84f084))
+
 ## [1.3.0](https://github.com/jwigankow/jwigankow-patches/compare/v1.2.1...v1.3.0) (2027-01-01)
 
 ### ✨ New Features
