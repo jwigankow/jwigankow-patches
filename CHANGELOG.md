@@ -1,3 +1,9 @@
+## [1.3.0](https://github.com/jwigankow/jwigankow-patches/compare/v1.2.1...v1.3.0) (2027-01-01)
+
+### ✨ New Features
+
+* Add Sony Creators' App Bluetooth-only location and HEIF transfer patches ([14d69ff](https://github.com/jwigankow/jwigankow-patches/commit/14d69ff794fb37760b915b86d456821dd9d5a7c3))
+
 ## [1.2.1](https://github.com/jwigankow/jwigankow-patches/compare/v1.2.0...v1.2.1) (2026-12-28)
 
 ### 🐛 Bug Fixes

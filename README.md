@@ -17,11 +17,12 @@ Click the button below, or manually add this repo url to Morphe Manager: https:/
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.2.1](https://github.com/jwigankow/jwigankow-patches/releases/tag/v1.2.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**10 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.3.0](https://github.com/jwigankow/jwigankow-patches/releases/tag/v1.3.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**12 patches** across **2 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
-| 1 | [**Sync**](PATCHES.md#sync-comlaurencedawsonreddit_sync) | 10 | `v23.06.30-13:39` | [`com.laurencedawson.reddit_sync`](https://play.google.com/store/apps/details?id=com.laurencedawson.reddit_sync) |
+| 1 | [**Creators' App**](PATCHES.md#creators-app-jpcosonyipsportalapp) | 2 | `3.6.2` | [`jp.co.sony.ips.portalapp`](https://play.google.com/store/apps/details?id=jp.co.sony.ips.portalapp) |
+| 2 | [**Sync**](PATCHES.md#sync-comlaurencedawsonreddit_sync) | 10 | `v23.06.30-13:39` | [`com.laurencedawson.reddit_sync`](https://play.google.com/store/apps/details?id=com.laurencedawson.reddit_sync) |
 <!-- PATCHES_END -->
 
 ### 🛠️ Building locally

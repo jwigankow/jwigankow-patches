@@ -1,6 +1,17 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.2.1** (`main`) · **10 patches** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.3.0** (`main`) · **12 patches** across **2 apps** · back to [README](README.md)
+
+---
+
+## Creators' App (jp.co.sony.ips.portalapp)
+
+**Supported versions:** `3.6.2`
+
+| Patch | Details |
+|---|---|
+| **Bluetooth-only location access** | Restricts location access and location-gated Wi-Fi/cell queries to when a camera is actively connected via Bluetooth, and stops location polling on disconnect. |
+| **Enable HEIF image transfer** | Allows transferring 10-bit HEIF (.HIF) images and Remote Shooting HEIF postviews on Android devices. |
 
 ---
 
